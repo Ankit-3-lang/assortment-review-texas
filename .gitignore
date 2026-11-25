@@ -1,0 +1,6 @@
+# raw and processed data are too large for GitHub; anyone can re-download from Kaggle
+data/
+.venv/
+.DS_Store
+__pycache__/
+.pytest_cache/

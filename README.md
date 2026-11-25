@@ -1,0 +1,95 @@
+# Assortment Review — 3 Texas Stores
+
+Which food products should three Texas stores stop carrying, and what should
+replace them?
+
+A decision-support analysis on Walmart store-level sales data: score the
+assortment, flag changes, apply business rules that override the data, estimate
+the impact, then **test the recommendations against 13 weeks the rules never saw.**
+
+**→ [Read the recommendation memo](MEMO.md)**
+
+---
+
+## The short version
+
+| | |
+|---|---|
+| **Scope** | 1,437 FOODS items × 3 stores × 52 weeks (Feb 2015 – Feb 2016) |
+| **Held back for testing** | the following 13 weeks (Feb – May 2016) |
+| **Flagged for removal** | 86 items (2.0%) |
+| **Flagged as possible stock-outs** | 355 items (8.2%) |
+| **Replacements paired** | 23, after 2 were blocked by a client price rule |
+| **Validation** | flagged items stayed in the slowest quintile **84%** of the time vs **35%** for an unflagged control |
+| **Defensible annual impact** | **$4,880** (range $2,440 – $21,365) |
+
+**The conclusion is that the assortment is already well-optimised.** The larger
+opportunity found here is availability — 355 items that look like stock-outs
+rather than weak demand, 59% of which sold faster once the quiet period ended.
+
+The held-out test also caught **12 removals that were wrong**: items with zero
+sales that turned out to be launching rather than dying. They carried 66% of the
+original estimate. That correction is described in the memo.
+
+## How it works
+
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `src/m1_load_reshape.py` | Load M5, filter to Texas FOODS, reshape 1,941 day-columns into 1.19M item×store×week rows, reconcile unit totals exactly |
+| 2 | `src/m2_scorecard.py` | Velocity, revenue share, ABC class, trend ratio, zero-sales streaks |
+| 3 | `src/m3_removals.py` | The four-condition slow-seller rule, plus the stock-out exception |
+| 4 | `src/m4_adds.py` | Find replacements proven in another store, scale for store size, pair one-for-one |
+| 5–6 | `src/m5_rules_impact.py` | Apply the client price ceiling and the change cap; size the impact |
+| 6b | `src/m6b_sensitivity.py` | Vary the assumptions; show the range |
+| 7 | `src/m7_validate.py` | Test the flags against the held-out weeks, against a control group |
+
+### The decisions behind it
+
+Every threshold was chosen before any code was written:
+
+- **Items compete within store × department**, because those are the products
+  sharing shelf space.
+- **An item is removed only if all four are true**: C class, bottom 20% velocity,
+  flat or declining, and listed at least 26 of 52 weeks. Requiring all four
+  avoids punishing a cheap item that sells perfectly well.
+- **Velocity is units ÷ weeks listed**, not ÷ 52, so an item is not penalised for
+  weeks when customers could not buy it.
+- **Three business rules override the data**: never remove a department's top 3;
+  change at most 5% of a store's items per cycle; no additions in TX_2 above the
+  department's 75th-percentile price. These stand in for customer loyalty,
+  driver capacity, and an account restriction — none of which the sales data can see.
+- **Only 50% of the estimated gain is counted**, because new items take sales
+  from existing ones and a result in one store may not carry to another.
+
+## Running it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q                          # 35 tests
+python src/m1_load_reshape.py      # then m2, m3, m4, m5, m6b, m7 in order
+```
+
+Each script stops with an explanatory error if a data check fails, so a bad
+table cannot reach the next step.
+
+### Tests
+
+35 tests on hand-built data where the answer can be checked on paper. They are
+written to catch specific wrong answers, not just to confirm the code runs — for
+example, `test_velocity_uses_weeks_listed_not_calendar_weeks` fails if an item
+stocked for 20 weeks is judged over 52, and
+`test_reports_a_weak_result_when_the_rule_adds_nothing` fails if the validation
+step flatters its own recommendations.
+
+Two bugs were caught this way during development: a floating-point comparison
+that put a boundary item in the wrong ABC class, and a crash when a store had no
+removals at all.
+
+## Data
+
+M5 Forecasting – Accuracy (Walmart store-level sales, 2011–2016), via the
+[Zenodo mirror](https://zenodo.org/records/12636070), CC BY 4.0. Place
+`sales_train_evaluation.csv`, `calendar.csv` and `sell_prices.csv` in `data/raw/`.
+
+The data is from 2015–16. The products are not current; the method is the point.
