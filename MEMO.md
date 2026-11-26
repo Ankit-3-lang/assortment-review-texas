@@ -67,9 +67,11 @@ would settle it in a quarter.
 
 The held-out test caught 12 removals I would have got wrong. They were items
 that sold **zero units across all 52 weeks** — which my rules read as dead — but
-which started selling in the held-out period. They were being introduced, not
-dying. My "new item" check only looked back 13 weeks, so a product in a long
-pre-launch window looked identical to a dead one.
+which started selling in the held-out period. I cannot tell from this data why:
+a product being introduced, a long supply gap and a seasonal line would all look
+identical here. What is clear is that they were not dead, and removing them would
+have been a mistake. My "new item" check only looked back 13 weeks, so none of
+those cases could be told apart from a product nobody wants.
 
 Those 12 swaps carried **66% of the original estimate**. Removing them is the
 single largest correction in this analysis, and it only surfaced because the

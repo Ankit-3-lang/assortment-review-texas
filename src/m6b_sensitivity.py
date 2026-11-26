@@ -1,6 +1,12 @@
 """
 Milestone 6b: how much does the answer depend on what we assumed?
 
+RUN THIS AFTER MILESTONE 7, not after 6. It applies a correction that only
+exists because the check window exposed it — 12 removals that looked dead in
+the analysis window but started selling afterwards. Milestone 5 cannot know
+about them, so its figure is the before-testing estimate and this one is the
+answer.
+
 One number invites one question: "what if you're wrong?" This answers it in
 advance. Two things are varied:
 
@@ -10,7 +16,7 @@ advance. Two things are varied:
 
   2. The 12 removals the check window suggests were mistakes — items that sold
      nothing for 52 weeks and then started selling. Dropping them shows what
-     the recommendation is worth if those were genuinely launches, not deaths.
+     the recommendation is worth without them.
 
 Run:  python src/m6b_sensitivity.py
 Output: data/processed/sensitivity.txt
@@ -71,7 +77,7 @@ def build_table(live: pd.DataFrame, sc: pd.DataFrame) -> list:
         lines += [
             f"{n_never} of the {len(live)} swaps remove an item with zero sales across the",
             "whole analysis window. The check window shows most of those items began",
-            "selling afterwards, so they were more likely being introduced than dying.",
+            "selling afterwards, so removing them was probably wrong.",
             "Excluding them is the conservative read:",
             "",
             "  At the 50% transfer rate used in the memo:",

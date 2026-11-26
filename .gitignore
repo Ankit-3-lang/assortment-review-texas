@@ -1,6 +1,11 @@
-# raw and processed data are too large for GitHub; anyone can re-download from Kaggle
-data/
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
 .venv/
-.DS_Store
 __pycache__/
 .pytest_cache/
+*.pyc
+.DS_Store
+**/.DS_Store
+.ipynb_checkpoints/

@@ -123,6 +123,11 @@ def estimate_impact(swaps: pd.DataFrame, sc: pd.DataFrame) -> tuple:
         f"As a share of category revenue:  {net_annual / total_revenue:.2%}"
         f"  (of ${total_revenue:,.0f})",
         "",
+        "NOT THE FINAL NUMBER. This is the estimate as the rules produced it,",
+        "before the recommendations were tested. Milestone 7 shows that some of",
+        "these removals were wrong, and m6b_sensitivity.py reports the corrected",
+        "figure. Run m7 and then m6b before quoting anything from here.",
+        "",
         "ASSUMPTIONS — every one of these could be wrong",
         "-" * 70,
         f"1. An item that sells well in another Texas store would sell comparably",

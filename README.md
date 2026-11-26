@@ -21,14 +21,14 @@ the impact, then **test the recommendations against 13 weeks the rules never saw
 | **Flagged as possible stock-outs** | 355 items (8.2%) |
 | **Replacements paired** | 23, after 2 were blocked by a client price rule |
 | **Validation** | flagged items stayed in the slowest quintile **84%** of the time vs **35%** for an unflagged control |
-| **Defensible annual impact** | **$4,880** (range $2,440 – $21,365) |
+| **Defensible annual impact** | **$4,880** (range $2,440 – $7,320) |
 
 **The conclusion is that the assortment is already well-optimised.** The larger
 opportunity found here is availability — 355 items that look like stock-outs
 rather than weak demand, 59% of which sold faster once the quiet period ended.
 
 The held-out test also caught **12 removals that were wrong**: items with zero
-sales that turned out to be launching rather than dying. They carried 66% of the
+sales for a year that started selling once the test period began. They carried 66% of the
 original estimate. That correction is described in the memo.
 
 ## How it works
@@ -40,8 +40,8 @@ original estimate. That correction is described in the memo.
 | 3 | `src/m3_removals.py` | The four-condition slow-seller rule, plus the stock-out exception |
 | 4 | `src/m4_adds.py` | Find replacements proven in another store, scale for store size, pair one-for-one |
 | 5–6 | `src/m5_rules_impact.py` | Apply the client price ceiling and the change cap; size the impact |
-| 6b | `src/m6b_sensitivity.py` | Vary the assumptions; show the range |
 | 7 | `src/m7_validate.py` | Test the flags against the held-out weeks, against a control group |
+| 6b | `src/m6b_sensitivity.py` | Vary the assumptions; correct for what milestone 7 found. **Runs last** |
 
 ### The decisions behind it
 
@@ -67,11 +67,34 @@ Every threshold was chosen before any code was written:
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest -q                          # 35 tests
-python src/m1_load_reshape.py      # then m2, m3, m4, m5, m6b, m7 in order
+python src/m1_load_reshape.py      # then m2, m3, m4, m5, m7, m6b in that order
 ```
 
 Each script stops with an explanatory error if a data check fails, so a bad
 table cannot reach the next step.
+
+**Note the order: m6b runs last, after m7.** It applies a correction that only
+exists because the validation step found it.
+
+### Which number is the answer?
+
+Running the scripts prints two different impact figures, and the difference is
+the point of the project:
+
+| Script | Figure | What it is |
+|---|---|---|
+| `m5_rules_impact.py` | **$14,243** | The estimate as the rules produced it, before testing |
+| `m6b_sensitivity.py` | **$4,880** | After removing the 12 recommendations the held-out test showed were wrong |
+
+**$4,880 is the answer.** The first figure is kept rather than overwritten
+because the gap between them is the finding: two thirds of the original estimate
+rested on removing items that began selling as soon as the test period started,
+and only a test
+against unseen data revealed it.
+
+The removal rule in `m3_removals.py` is deliberately left as it was written.
+Correcting it after the fact would hide the error instead of reporting it; the
+memo states what I would change before acting on any of these recommendations.
 
 ### Tests
 
