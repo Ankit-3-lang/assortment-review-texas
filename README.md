@@ -15,13 +15,13 @@ the impact, then **test the recommendations against 13 weeks the rules never saw
 
 | | |
 |---|---|
-| **Scope** | 1,437 FOODS items × 3 stores × 52 weeks (Feb 2015 – Feb 2016) |
+| **Scope** | 1,437 food items × 3 stores × 52 weeks (Feb 2015 – Feb 2016) |
 | **Held back for testing** | the following 13 weeks (Feb – May 2016) |
-| **Flagged for removal** | 86 items (2.0%) |
+| **Flagged for removal** | 86 items (2.0%): 74 to remove, 12 held after testing |
 | **Flagged as possible stock-outs** | 355 items (8.2%) |
-| **Replacements paired** | 23, after 2 were blocked by a client price rule |
-| **Validation** | flagged items stayed in the slowest quintile **84%** of the time vs **35%** for an unflagged control |
-| **Defensible annual impact** | **$4,880** (range $2,440 – $7,320) |
+| **Replacements paired** | 23 before testing, 11 after the correction (2 were blocked by a client price rule) |
+| **Validation** | flagged items stayed in the slowest fifth **84%** of the time vs **35%** for a comparable group that was kept |
+| **Defensible annual impact** | **$4,880** (range $2,440 – $7,320, see the memo) |
 
 **The conclusion is that the assortment is already well-optimised.** The larger
 opportunity found here is availability — 355 items that look like stock-outs
@@ -35,7 +35,7 @@ original estimate. That correction is described in the memo.
 
 | Step | Script | What it does |
 |---|---|---|
-| 1 | `src/m1_load_reshape.py` | Load M5, filter to Texas FOODS, reshape 1,941 day-columns into 1.19M item×store×week rows, reconcile unit totals exactly |
+| 1 | `src/m1_load_reshape.py` | Load M5, filter to the Texas stores and the food category, reshape 1,941 day-columns into 1.19M item×store×week rows, reconcile unit totals exactly |
 | 2 | `src/m2_scorecard.py` | Velocity, revenue share, ABC class, trend ratio, zero-sales streaks |
 | 3 | `src/m3_removals.py` | The four-condition slow-seller rule, plus the stock-out exception |
 | 4 | `src/m4_adds.py` | Find replacements proven in another store, scale for store size, pair one-for-one |
@@ -62,6 +62,8 @@ Every threshold was chosen before any code was written:
   from existing ones and a result in one store may not carry to another.
 
 ## Running it
+
+Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
